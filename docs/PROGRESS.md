@@ -5,9 +5,9 @@
 ## 当前状态（最高读取权重 · 开工锚点）
 
 - **当前里程碑**: A — 同步直连全链路（每域一服务，W1–W3）；W1 已收口，W2 商品缓存已完成，W2 秒杀/订单按任务卡推进
-- **当前任务**: W2-1 迁移 0002（`orders` 表，用户手写 DDL）
-- **上次会话结束点**: 2026-11-26 W2-0 收口（ADR-0015、错误码 3xxxx/4xxxx、端口与 env），业务代码由用户手写、文档与测试由 AI 负责
-- **下一步**: 用户完成 W2-1 → W2-2 骨架；骨架落地后 AI 补 W2-3 单测与 W2-6 并发集成测试
+- **当前任务**: W2-2 order 服务骨架（用户手写，AI 负责测试）
+- **上次会话结束点**: 2026-11-29 W2-1 `orders` 表迁移完成，`up → down → up` 与中文注释编码验证通过
+- **下一步**: 用户完成 W2-2 骨架（方法签名可先留 TODO）→ AI 补 W2-3 单测与 W2-6 并发集成测试
 - **范围基线**: 里程碑 C 采用「最小可信集」（ADR-0011）；A/B 做透，目标 **2026-11 底–12 月中收口**，2027-01–06 做第二个 Agent 项目
 - **阻塞**: 无硬阻塞；剩余为 P1/P2 代码审查项（见下）
 
@@ -60,6 +60,7 @@
 | 2026-11-21 | A | W1 遗留 P0 收口：登录失败统一 10005、`PasswordHash` 隐藏、配置边界校验、分页上限 | 完成 | L | `internal/errs/errs.go`、`services/user/internal/{service,model,handler}/*`、`internal/config/config.go`、`config_test.go`、`services/product/internal/service/product.go`、`product_test.go`、`docs/DECISIONS.md`、`docs/PROGRESS.md`、`README.md`、`deploy/.env.example` |
 | 2026-11-23 | A | W2 任务卡：拆分为 W2-0～W2-6（决策/迁移/order 骨架/核心事务/查询/seckill/并发验收），含全局约定与验收命令 | 完成 | S | `docs/W2_TASK_CARDS.md`、`docs/PROGRESS.md`、`README.md` |
 | 2026-11-26 | A | W2-0 决策与地基：ADR-0015（同步内部调用/价格权威/事务边界/一人一单永久资格/不加活动外键）、错误码号段与号段守卫单测 | 完成 | S | `docs/DECISIONS.md`、`internal/errs/errs.go`、`internal/errs/errs_test.go`、`deploy/.env.example`、`docs/W2_TASK_CARDS.md`、`docs/PROGRESS.md` |
+| 2026-11-29 | A | W2-1 订单表迁移：`orders`（order_no 唯一、`(user_id, activity_id)` 一人一单、用户订单列表索引、无活动外键），修正语法/索引命名并验证 `up → down → up` | 完成 | L | `migrations/0002_create_orders.{up,down}.sql`、`docs/W2_TASK_CARDS.md`、`docs/PROGRESS.md` |
 
 ## 已知问题 / 待办池
 
