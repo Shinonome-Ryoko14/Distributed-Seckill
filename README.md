@@ -15,6 +15,7 @@
 | [`高并发分布式秒杀系统-项目计划.md`](高并发分布式秒杀系统-项目计划.md) | 唯一权威执行计划 |
 | [`harness_project.md`](harness_project.md) | AI 协作守则与代码规范 |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | 当前里程碑、任务日志、待修复项 |
+| [`docs/W2_TASK_CARDS.md`](docs/W2_TASK_CARDS.md) | W2 任务卡与跨对话开工锚点 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 架构决策记录（ADR） |
 | [`docs/GIT_GUIDE.md`](docs/GIT_GUIDE.md) | Git 日常操作与提交规范 |
 

@@ -1,4 +1,5 @@
 // Package errs 定义业务错误码与可携带 HTTP 状态的 AppError。
+// 1xxxx 用户域，2xxxx 商品域，3xxxx 订单域，4xxxx 秒杀域，5xxxx 系统域
 package errs
 
 import (
@@ -30,6 +31,18 @@ const (
 	CodeProductInvalid   Code = 20002
 	CodeActivityNotFound Code = 20003
 	CodeActivityInvalid  Code = 20004
+
+	// 订单域: 3xxxx
+	CodeOrderInvalid  Code = 30001
+	CodeOrderNotFound Code = 30002
+	CodeSoldOut       Code = 30003
+	CodeAlreadyBought Code = 30004
+
+	// 秒杀域: 4xxxx
+	CodeSeckillInvalid       Code = 40001
+	CodeActivityNotOpen      Code = 40002
+	CodeSeckillSoldOut       Code = 40003
+	CodeSeckillAlreadyBought Code = 40004
 
 	CodeInternal     Code = 50000
 	CodeUnauthorized Code = 50001

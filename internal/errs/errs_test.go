@@ -89,3 +89,34 @@ func TestFromNilIsNil(t *testing.T) {
 		t.Errorf("From(nil) = %v, want nil", got)
 	}
 }
+
+// TestW2DomainCodes 守住 W2 错误码的号段与唯一性：3xxxx 订单域、4xxxx 秒杀域。
+// 新增错误码时如果复制粘贴漏改数值，这里会失败。
+func TestW2DomainCodes(t *testing.T) {
+	cases := []struct {
+		name string
+		code Code
+		min  Code
+		max  Code
+	}{
+		{"CodeOrderInvalid", CodeOrderInvalid, 30000, 39999},
+		{"CodeOrderNotFound", CodeOrderNotFound, 30000, 39999},
+		{"CodeSoldOut", CodeSoldOut, 30000, 39999},
+		{"CodeAlreadyBought", CodeAlreadyBought, 30000, 39999},
+		{"CodeSeckillInvalid", CodeSeckillInvalid, 40000, 49999},
+		{"CodeActivityNotOpen", CodeActivityNotOpen, 40000, 49999},
+		{"CodeSeckillSoldOut", CodeSeckillSoldOut, 40000, 49999},
+		{"CodeSeckillAlreadyBought", CodeSeckillAlreadyBought, 40000, 49999},
+	}
+
+	seen := make(map[Code]string, len(cases))
+	for _, tc := range cases {
+		if tc.code < tc.min || tc.code > tc.max {
+			t.Errorf("%s = %d, want in [%d, %d]", tc.name, tc.code, tc.min, tc.max)
+		}
+		if other, ok := seen[tc.code]; ok {
+			t.Errorf("%s and %s share code %d", tc.name, other, tc.code)
+		}
+		seen[tc.code] = tc.name
+	}
+}

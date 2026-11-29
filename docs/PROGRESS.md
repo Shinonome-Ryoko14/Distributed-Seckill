@@ -4,10 +4,10 @@
 
 ## 当前状态（最高读取权重 · 开工锚点）
 
-- **当前里程碑**: A — 同步直连全链路（每域一服务，W1–W3）；W1 基础接口与遗留 P0 清理已完成，W2 商品缓存已完成，W2 秒杀/订单部分尚未开始
-- **当前任务**: W1 遗留 P0 收口完成（登录枚举/密码哈希/配置校验/分页上限）；`make lint && make test && make build` 全绿
-- **上次会话结束点**: 2026-11-21 完成 W1 遗留 P0 四项修复与单测，待提交
-- **下一步**: 进入 W2 秒杀接口 + 订单同步直建 + DB 条件更新防超卖
+- **当前里程碑**: A — 同步直连全链路（每域一服务，W1–W3）；W1 已收口，W2 商品缓存已完成，W2 秒杀/订单按任务卡推进
+- **当前任务**: W2-1 迁移 0002（`orders` 表，用户手写 DDL）
+- **上次会话结束点**: 2026-11-26 W2-0 收口（ADR-0015、错误码 3xxxx/4xxxx、端口与 env），业务代码由用户手写、文档与测试由 AI 负责
+- **下一步**: 用户完成 W2-1 → W2-2 骨架；骨架落地后 AI 补 W2-3 单测与 W2-6 并发集成测试
 - **范围基线**: 里程碑 C 采用「最小可信集」（ADR-0011）；A/B 做透，目标 **2026-11 底–12 月中收口**，2027-01–06 做第二个 Agent 项目
 - **阻塞**: 无硬阻塞；剩余为 P1/P2 代码审查项（见下）
 
@@ -58,6 +58,8 @@
 | 2026-11-07 | A | Redis 客户端快速失败：显式 `MaxRetries: -1` 禁用 go-redis 默认 3 次重试，保留 300ms IO 超时，补客户端配置单测；更新 ADR-0012 | 完成 | M | `internal/rediscli/redis.go`、`internal/rediscli/redis_test.go`、`docs/DECISIONS.md`、`docs/PROGRESS.md` |
 | 2026-11-07 | A | product 写接口鉴权：新增 `internal/middleware.Auth`，`POST /products`、`POST /activities` 校验 Bearer JWT，未认证统一 401/50001，user_id 注入 ctx；补中间件与路由测试 | 完成 | L | `internal/middleware/auth.go`、`auth_test.go`、`internal/errs/errs.go`、`services/product/internal/handler/router.go`、`router_test.go`、`product_test.go`、`activity_test.go`、`services/product/cmd/server/main.go`、`docs/DECISIONS.md`、`docs/PROGRESS.md` |
 | 2026-11-21 | A | W1 遗留 P0 收口：登录失败统一 10005、`PasswordHash` 隐藏、配置边界校验、分页上限 | 完成 | L | `internal/errs/errs.go`、`services/user/internal/{service,model,handler}/*`、`internal/config/config.go`、`config_test.go`、`services/product/internal/service/product.go`、`product_test.go`、`docs/DECISIONS.md`、`docs/PROGRESS.md`、`README.md`、`deploy/.env.example` |
+| 2026-11-23 | A | W2 任务卡：拆分为 W2-0～W2-6（决策/迁移/order 骨架/核心事务/查询/seckill/并发验收），含全局约定与验收命令 | 完成 | S | `docs/W2_TASK_CARDS.md`、`docs/PROGRESS.md`、`README.md` |
+| 2026-11-26 | A | W2-0 决策与地基：ADR-0015（同步内部调用/价格权威/事务边界/一人一单永久资格/不加活动外键）、错误码号段与号段守卫单测 | 完成 | S | `docs/DECISIONS.md`、`internal/errs/errs.go`、`internal/errs/errs_test.go`、`deploy/.env.example`、`docs/W2_TASK_CARDS.md`、`docs/PROGRESS.md` |
 
 ## 已知问题 / 待办池
 
