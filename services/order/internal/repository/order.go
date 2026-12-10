@@ -5,10 +5,15 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
+
+	"github.com/go-sql-driver/mysql"
 
 	"github.com/Shinonome-Ryoko14/Distributed-Seckill/services/order/internal/model"
 )
+
+const activityStatusActive int8 = 2
 
 // 订单写入与查询的哨兵错误，供 service 层映射为业务错误码。
 var (
@@ -42,18 +47,79 @@ func NewMySQLOrderRepository(db *sql.DB) *MySQLOrderRepository {
 
 // CreateWithStock 在同一事务中校验活动、条件扣减库存并创建订单。
 // 成功后会回填 o.Price（权威秒杀价）与 o.ID（自增主键）。
-func (r *MySQLOrderRepository) CreateWithStock(_ context.Context, _ *model.Order, _ time.Time) error {
-	// TODO(user): 第 1 步 — 开启事务（BeginTx）并用 defer 安全回滚（处理已提交时的 sql.ErrTxDone）
-	// TODO(user): 第 2 步 — 查询 seckill_activities（seckill_price, start_time, end_time, status），
-	//             校验活动存在、status == 2（进行中）且 !now.Before(startTime) && !now.After(endTime)，
-	//             不满足返回 ErrActivityNotOpen
-	// TODO(user): 第 3 步 — 条件更新库存：UPDATE seckill_activities SET seckill_stock = seckill_stock - 1
-	//             WHERE id = ? AND seckill_stock > 0，RowsAffected == 0 返回 ErrSoldOut
-	// TODO(user): 第 4 步 — INSERT INTO orders(order_no, user_id, activity_id, price, status) VALUES(...)，
-	//             捕获 *mysql.MySQLError 且 Number == 1062 返回 ErrAlreadyBought；
-	//             成功时回填 o.Price 与 o.ID（LastInsertId）
-	// TODO(user): 第 5 步 — tx.Commit() 提交事务
-	return errors.New("not implemented")
+func (r *MySQLOrderRepository) CreateWithStock(ctx context.Context, o *model.Order, now time.Time) (retErr error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin tx: %w", err)
+	}
+
+	defer func() {
+		rbErr := tx.Rollback()
+
+		if rbErr != nil && !errors.Is(rbErr, sql.ErrTxDone) {
+			retErr = errors.Join(retErr, fmt.Errorf("rollback tx: %w", rbErr))
+		}
+	}()
+
+	var (
+		price     uint32
+		startTime time.Time
+		endTime   time.Time
+		status    int8
+	)
+	err = tx.QueryRowContext(ctx, "SELECT seckill_price, start_time, end_time, status FROM seckill_activities WHERE id = ?", o.ActivityID).
+		Scan(&price, &startTime, &endTime, &status)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrActivityNotOpen
+	}
+
+	if err != nil {
+		return fmt.Errorf("query activity: %w", err)
+	}
+
+	if status != activityStatusActive || now.Before(startTime) || now.After(endTime) {
+		return ErrActivityNotOpen
+	}
+
+	res, err := tx.ExecContext(ctx, "UPDATE seckill_activities SET seckill_stock = seckill_stock - 1 WHERE id = ? AND seckill_stock > 0",
+		o.ActivityID)
+	if err != nil {
+		return fmt.Errorf("deduct seckill stock: %w", err)
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("rows affected: %w", err)
+	}
+
+	if affected == 0 {
+		return ErrSoldOut
+	}
+
+	res, err = tx.ExecContext(ctx, "INSERT INTO orders(order_no, user_id, activity_id, price, status) VALUES (?, ?, ?, ?, ?)",
+		o.OrderNo, o.UserID, o.ActivityID, price, o.Status)
+	if err != nil {
+		var me *mysql.MySQLError
+		if errors.As(err, &me) && me.Number == 1062 {
+			return ErrAlreadyBought
+		}
+		return fmt.Errorf("insert order: %w", err)
+	}
+
+	id, err := res.LastInsertId()
+	if err != nil {
+		return fmt.Errorf("last insert id: %w", err)
+	}
+
+	o.Price = price
+	o.ID = uint64(id)
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit tx: %w", err)
+	}
+
+	return nil
 }
 
 // GetByOrderNo 按对外单号查询订单。W2-4 实现。
