@@ -8,13 +8,15 @@ import (
 )
 
 // NewRouter 装配 order 服务的路由与中间件。
-func NewRouter() *gin.Engine {
+func NewRouter(orderHandler *OrderHandler) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery())
 
 	r.GET("/healthz", func(c *gin.Context) {
 		response.OK(c.Writer, nil)
 	})
+
+	r.POST("/internal/orders", orderHandler.CreateInternal)
 
 	return r
 }

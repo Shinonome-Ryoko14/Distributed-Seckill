@@ -43,10 +43,9 @@ func run() error {
 	defer func() { _ = conn.Close() }()
 
 	orderRepo := repository.NewMySQLOrderRepository(conn)
-	// W2-3 起由下单 handler 消费 orderSvc；本卡仅验证依赖装配链路可编译、可启动。
-	_ = service.NewOrderService(orderRepo)
-
-	router := handler.NewRouter()
+	orderSvc := service.NewOrderService(orderRepo, time.Now)
+	orderHandler := handler.NewOrderHandler(orderSvc)
+	router := handler.NewRouter(orderHandler)
 
 	srv := &http.Server{
 		Addr:         cfg.HTTP.Addr,

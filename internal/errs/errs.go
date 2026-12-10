@@ -37,6 +37,8 @@ const (
 	CodeOrderNotFound Code = 30002
 	CodeSoldOut       Code = 30003
 	CodeAlreadyBought Code = 30004
+	// CodeOrderActivityNotOpen 表示活动不存在、未激活或不在秒杀时间窗内。
+	CodeOrderActivityNotOpen Code = 30005
 
 	// 秒杀域: 4xxxx
 	CodeSeckillInvalid       Code = 40001

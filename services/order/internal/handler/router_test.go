@@ -15,7 +15,7 @@ func TestHealthz(t *testing.T) {
 		http.MethodGet, "/healthz", nil)
 	w := httptest.NewRecorder()
 
-	NewRouter().ServeHTTP(w, req)
+	NewRouter(NewOrderHandler(&fakeOrderService{})).ServeHTTP(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", w.Code)

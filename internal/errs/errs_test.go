@@ -103,6 +103,7 @@ func TestW2DomainCodes(t *testing.T) {
 		{"CodeOrderNotFound", CodeOrderNotFound, 30000, 39999},
 		{"CodeSoldOut", CodeSoldOut, 30000, 39999},
 		{"CodeAlreadyBought", CodeAlreadyBought, 30000, 39999},
+		{"CodeOrderActivityNotOpen", CodeOrderActivityNotOpen, 30000, 39999},
 		{"CodeSeckillInvalid", CodeSeckillInvalid, 40000, 49999},
 		{"CodeActivityNotOpen", CodeActivityNotOpen, 40000, 49999},
 		{"CodeSeckillSoldOut", CodeSeckillSoldOut, 40000, 49999},
